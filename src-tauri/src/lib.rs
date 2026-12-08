@@ -1,8 +1,8 @@
 //! SeVinde Admin – învelișul desktop (Tauri v2) al panoului de administrare.
 //!
 //! Webview-ul rulează de pe o origine proprie (`tauri://localhost`, respectiv `http://tauri.localhost`
-//! pe Windows), iar serverul SeVinde e deocamdată doar HTTP. Ca să nu depindem de regulile de
-//! „mixed content” / ATS ale fiecărui webview (WKWebView, WebView2, WebKitGTK):
+//! pe Windows). Ca rețeaua să nu depindă de regulile de CORS / „mixed content” ale fiecărui webview
+//! (WKWebView, WebView2, WebKitGTK) — de ex. la dezvoltare contra unui API local `http://localhost:8080`:
 //! - cererile API trec prin `tauri-plugin-http` (reqwest), permise doar către serverul SeVinde;
 //! - imaginile din `/uploads/` sunt servite prin protocolul propriu `sevinde-media://`, care le
 //!   descarcă de pe același server.
@@ -97,4 +97,28 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("eroare la pornirea aplicației SeVinde Admin");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn media_refuza_alte_cai_decat_uploads() {
+        let res = tauri::async_runtime::block_on(fetch_media("/api/v1/admin/users".into()));
+        assert_eq!(res.status(), StatusCode::NOT_FOUND);
+        let res = tauri::async_runtime::block_on(fetch_media("/uploads/../api/v1".into()));
+        assert_eq!(res.status(), StatusCode::NOT_FOUND);
+    }
+
+    /// Necesită rețea: `SEVINDE_MEDIA_TEST_PATH=/uploads/... cargo test -- --ignored`
+    #[test]
+    #[ignore]
+    fn media_descarca_imaginea_de_pe_server() {
+        let path = std::env::var("SEVINDE_MEDIA_TEST_PATH").expect("SEVINDE_MEDIA_TEST_PATH");
+        let res = tauri::async_runtime::block_on(fetch_media(path));
+        assert_eq!(res.status(), StatusCode::OK);
+        assert!(res.headers()[header::CONTENT_TYPE].to_str().unwrap().starts_with("image/"));
+        assert!(!res.body().is_empty());
+    }
 }

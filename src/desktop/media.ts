@@ -8,7 +8,7 @@ let mediaBase: string | null = null
 /**
  * URL-ul de afișat pentru o imagine de pe server. Pe web rămâne neschimbat.
  * În aplicația desktop, imaginile din `/uploads/` (relative sau de pe serverul SeVinde) trec prin
- * protocolul `sevinde-media://`, ca webview-ul să nu le blocheze ca „mixed content” (server fără TLS).
+ * protocolul `sevinde-media://` (descărcate de Rust), independent de regulile de „mixed content” ale webview-ului.
  */
 export function mediaSrc(url: string | null | undefined): string | undefined {
   if (!url) return undefined

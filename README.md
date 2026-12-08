@@ -82,7 +82,7 @@ deci sistemul avertizează o singură dată:
 - **Linux**: `chmod +x SeVinde-Admin-Linux-x86_64.AppImage && ./SeVinde-Admin-Linux-x86_64.AppImage`
   (sau `sudo apt install ./SeVinde-Admin-Linux-amd64.deb`).
 
-Pe web, panoul e servit de backend la `/admin` (de ex. `http://162.55.47.131/admin/`).
+Pe web, panoul e servit de backend la `/admin` (de ex. [https://sevinde.krakiun.com/admin/](https://sevinde.krakiun.com/admin/)).
 
 ## Funcționalități
 
@@ -162,10 +162,11 @@ sau `--config '{"bundle":{"createUpdaterArtifacts":false}}'`.
 
 - `npm run build` → `dist/` cu base `/admin/`, cereri relative (`/api/v1`) — exact ce folosește imaginea Docker a backend-ului.
 - `npm run build:desktop` (`vite build --mode desktop`, apelat de Tauri) → `dist-desktop/` cu base `/` și API cu URL absolut:
-  implicit `http://162.55.47.131`, configurabil la build cu `VITE_API_BASE_URL` (în CI: variabila de repo `VITE_API_BASE_URL`).
+  implicit `https://sevinde.krakiun.com`, configurabil la build cu `VITE_API_BASE_URL` (în CI: variabila de repo `VITE_API_BASE_URL`).
   Aceeași valoare e citită și de Rust (`src-tauri/build.rs`).
-- Serverul e deocamdată doar HTTP, iar webview-urile (WKWebView pe macOS, WebKitGTK pe Linux) blochează sau „upgradează”
-  conținutul HTTP încărcat dintr-o pagină `tauri://` (de ex. imaginile). De aceea, în desktop:
+- Rețeaua nu trece prin webview, ca aplicația să nu depindă de regulile de CORS / „mixed content” ale WKWebView (macOS),
+  WebView2 (Windows) și WebKitGTK (Linux) — de exemplu când rulează contra unui API local `http://localhost:8080`,
+  încărcat dintr-o pagină `tauri://`. În desktop:
   - cererile API trec prin `@tauri-apps/plugin-http` (reqwest în Rust), cu scope limitat la serverul SeVinde (`src-tauri/src/lib.rs`);
   - imaginile din `/uploads/` se încarcă prin protocolul propriu `sevinde-media://` (proxy în Rust, doar spre `/uploads/` pe același server);
   - linkurile externe se deschid în browserul sistemului (`@tauri-apps/plugin-opener`, doar `https://sevinde.app` și `https://github.com/SeVinde…`).

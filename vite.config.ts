@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8080'
 
 // Serverul SeVinde folosit implicit de aplicația desktop (Tauri); se schimbă la build cu VITE_API_BASE_URL.
-const DEFAULT_DESKTOP_API = 'http://162.55.47.131'
+const DEFAULT_DESKTOP_API = 'https://sevinde.krakiun.com'
 
 // Web (implicit): build servit de backend la /admin (ADMIN_DIR); în dev /api → backend :8080.
 // Desktop (`--mode desktop`, folosit de Tauri): base „/”, ieșire în dist-desktop/, API cu URL absolut.

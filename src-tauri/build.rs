@@ -1,6 +1,6 @@
 // Serverul SeVinde folosit de aplicație e același ca în frontend (vite.config.ts):
-// VITE_API_BASE_URL la build, implicit http://162.55.47.131. Îl expunem codului Rust ca SEVINDE_API_ORIGIN.
-const DEFAULT_API_ORIGIN: &str = "http://162.55.47.131";
+// VITE_API_BASE_URL la build, implicit https://sevinde.krakiun.com. Îl expunem codului Rust ca SEVINDE_API_ORIGIN.
+const DEFAULT_API_ORIGIN: &str = "https://sevinde.krakiun.com";
 
 fn main() {
     println!("cargo:rerun-if-env-changed=VITE_API_BASE_URL");

@@ -98,7 +98,7 @@ export const api = axios.create({
 })
 
 // Desktop (Tauri): cererile trec prin pluginul HTTP (reqwest în Rust), nu prin webview, deci nu depind
-// de regulile de „mixed content” ale WKWebView/WebView2/WebKitGTK (serverul nu are încă TLS).
+// de CORS / „mixed content” în WKWebView/WebView2/WebKitGTK (ex. API local pe http://localhost:8080).
 // Scope-ul pluginului permite doar serverul SeVinde (src-tauri/src/lib.rs). Pe web blocul dispare la build.
 if (__DESKTOP__) {
   api.defaults.adapter = 'fetch'
