@@ -31,6 +31,7 @@ import type { PhotoItem } from '../lib/photos'
 import { ListingPhotos } from './ListingPhotos'
 import { ErrorState } from './States'
 import type { RowActionContext } from './TableManager'
+import { mediaSrc } from '../desktop/media'
 
 function s(v: unknown) {
   return v === null || v === undefined ? '' : String(v)
@@ -133,7 +134,7 @@ export function ListingPreviewDrawer({ id, onClose, ctx }: Props) {
           <Stack gap="xs">
             <AspectRatio ratio={16 / 10}>
               {imageUrls.length ? (
-                <Image src={imageUrls[Math.min(active, imageUrls.length - 1)]} radius="lg" fit="cover" alt={s(row.title)} />
+                <Image src={mediaSrc(imageUrls[Math.min(active, imageUrls.length - 1)])} radius="lg" fit="cover" alt={s(row.title)} />
               ) : (
                 <Card className="sv-thumb-placeholder" radius="lg" withBorder={false} shadow="none">
                   <Stack align="center" justify="center" h="100%" c="dimmed">
@@ -152,7 +153,7 @@ export function ListingPreviewDrawer({ id, onClose, ctx }: Props) {
                     aria-label={`Imaginea ${i + 1}`}
                     style={{ outline: i === active ? '2px solid var(--mantine-primary-color-filled)' : undefined, borderRadius: 10 }}
                   >
-                    <Image src={url} h={52} radius="md" fit="cover" alt="" />
+                    <Image src={mediaSrc(url)} h={52} radius="md" fit="cover" alt="" />
                   </UnstyledButton>
                 ))}
               </SimpleGrid>
@@ -266,7 +267,7 @@ export function ListingPreviewDrawer({ id, onClose, ctx }: Props) {
             ) : (
               <Group justify="space-between">
                 <Group gap="sm">
-                  <Avatar src={s(seller.data?.avatar_url) || undefined} radius="xl" size={44} color="brand">
+                  <Avatar src={mediaSrc(s(seller.data?.avatar_url))} radius="xl" size={44} color="brand">
                     {initials(s(seller.data?.name))}
                   </Avatar>
                   <Stack gap={0}>

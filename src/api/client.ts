@@ -91,10 +91,24 @@ export function toApiError(err: unknown): ApiError {
 }
 
 export const api = axios.create({
-  baseURL: '/api/v1',
+  // Web: relativ (același server). Desktop: URL absolut al serverului SeVinde (vezi vite.config.ts).
+  baseURL: `${__API_ORIGIN__}/api/v1`,
   headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
   timeout: 30_000,
 })
+
+// Desktop (Tauri): cererile trec prin pluginul HTTP (reqwest în Rust), nu prin webview, deci nu depind
+// de regulile de „mixed content” ale WKWebView/WebView2/WebKitGTK (serverul nu are încă TLS).
+// Scope-ul pluginului permite doar serverul SeVinde (src-tauri/src/lib.rs). Pe web blocul dispare la build.
+if (__DESKTOP__) {
+  api.defaults.adapter = 'fetch'
+  api.defaults.env = {
+    fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+      const { fetch: tauriFetch } = await import('@tauri-apps/plugin-http')
+      return tauriFetch(input, init)
+    },
+  }
+}
 
 api.interceptors.request.use((config) => {
   const token = tokenStore.getAccess()

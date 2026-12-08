@@ -40,6 +40,7 @@ import { EmptyState, ErrorState } from '../components/States'
 import { formatDateTime, formatNumber, formatPrice, formatRelative, initials } from '../lib/format'
 import { embeddedCover } from '../lib/listing'
 import { routeFor, tablePath } from '../lib/routes'
+import { mediaSrc } from '../desktop/media'
 
 const METRICS: { value: TimeseriesMetric; label: string; color: string }[] = [
   { value: 'users', label: 'Utilizatori', color: 'brand.6' },
@@ -315,7 +316,7 @@ function LatestUsers({ rows }: { rows: Row[] }) {
                 <Table.Tr key={u.id}>
                   <Table.Td>
                     <Group gap="sm" wrap="nowrap">
-                      <Avatar src={str(u.avatar_url) || undefined} radius="xl" size={34} color="brand">
+                      <Avatar src={mediaSrc(str(u.avatar_url))} radius="xl" size={34} color="brand">
                         {initials(str(u.name))}
                       </Avatar>
                       <Stack gap={0} style={{ minWidth: 0 }}>

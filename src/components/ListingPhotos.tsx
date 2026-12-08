@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { deleteListingImage, reorderListingImages, uploadListingImages } from '../api/admin'
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_LISTING_IMAGES, movePhoto, type PhotoItem } from '../lib/photos'
 import type { RowActionContext } from './TableManager'
+import { mediaSrc } from '../desktop/media'
 
 function rejectionMessage(r: FileRejection): string {
   const code = r.errors[0]?.code
@@ -64,7 +65,7 @@ export function ListingPhotos({ listingId, photos, run }: Props) {
       title: index === 0 ? 'Ștergi fotografia de copertă?' : `Ștergi fotografia ${index + 1}?`,
       children: (
         <Stack gap="sm">
-          <Image src={photo.url} h={160} radius="md" fit="contain" alt="" />
+          <Image src={mediaSrc(photo.url)} h={160} radius="md" fit="contain" alt="" />
           <Text size="sm">
             Fotografia și fișierul de pe server vor fi șterse definitiv.
             {index === 0 && photos.length > 1 ? ' Următoarea fotografie devine coperta.' : ''}
@@ -91,7 +92,7 @@ export function ListingPhotos({ listingId, photos, run }: Props) {
             <Stack key={p.id} gap={4}>
               <div className={i === 0 ? 'sv-photo sv-photo-cover' : 'sv-photo'}>
                 <AspectRatio ratio={4 / 3}>
-                  <Image src={p.url} fit="cover" alt={`Fotografia ${i + 1}`} />
+                  <Image src={mediaSrc(p.url)} fit="cover" alt={`Fotografia ${i + 1}`} />
                 </AspectRatio>
                 {i === 0 && (
                   <Badge size="xs" variant="filled" style={{ position: 'absolute', top: 6, left: 6 }}>

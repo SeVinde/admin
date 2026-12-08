@@ -8,6 +8,7 @@ import { EnumBadge } from '../components/CellValue'
 import { TableManager, type RowActionContext } from '../components/TableManager'
 import { initials } from '../lib/format'
 import { tablePath } from '../lib/routes'
+import { mediaSrc } from '../desktop/media'
 
 function s(v: unknown) {
   return v === null || v === undefined ? '' : String(v)
@@ -114,7 +115,7 @@ export function UsersPage() {
       renderers={{
         name: (row) => (
           <Group gap="sm" wrap="nowrap">
-            <Avatar src={s(row.avatar_url) || undefined} size={32} radius="xl" color="brand">
+            <Avatar src={mediaSrc(s(row.avatar_url))} size={32} radius="xl" color="brand">
               {initials(s(row.name))}
             </Avatar>
             <Text size="sm" fw={600} lineClamp={1}>

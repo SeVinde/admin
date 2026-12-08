@@ -11,9 +11,12 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AppProviders } from './providers'
 
+// „/admin” pe web (base Vite /admin/), „” în aplicația desktop (base /).
+const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename="/admin" future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter basename={ROUTER_BASENAME} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AppProviders>
         <App />
       </AppProviders>

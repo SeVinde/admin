@@ -17,13 +17,17 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconChevronDown, IconLogout, IconMoon, IconSun } from '@tabler/icons-react'
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import { Logo } from '../components/Logo'
 import { initials } from '../lib/format'
 import { GlobalSearch } from './GlobalSearch'
 import { NAV_GROUPS } from './nav'
+import { mediaSrc } from '../desktop/media'
+
+// Versiunea reală a aplicației desktop (Tauri); pe web rămâne „v0.1”.
+const AppVersion = __DESKTOP__ ? lazy(() => import('../desktop/AppVersion')) : null
 
 export function ThemeToggle() {
   const { setColorScheme } = useMantineColorScheme()
@@ -73,7 +77,7 @@ export function AppLayout() {
               <Menu.Target>
                 <UnstyledButton aria-label="Meniu utilizator">
                   <Group gap={8} wrap="nowrap">
-                    <Avatar src={user?.avatar_url || undefined} radius="xl" size={34} color="brand">
+                    <Avatar src={mediaSrc(user?.avatar_url)} radius="xl" size={34} color="brand">
                       {initials(user?.name)}
                     </Avatar>
                     <Text size="sm" fw={600} visibleFrom="md" maw={140} truncate>
@@ -131,7 +135,14 @@ export function AppLayout() {
         </AppShell.Section>
         <AppShell.Section pt="sm">
           <Text size="xs" c="dimmed" px="xs">
-            SeVinde Admin · v0.1
+            SeVinde Admin ·{' '}
+            {AppVersion ? (
+              <Suspense fallback={null}>
+                <AppVersion />
+              </Suspense>
+            ) : (
+              'v0.1'
+            )}
           </Text>
         </AppShell.Section>
       </AppShell.Navbar>

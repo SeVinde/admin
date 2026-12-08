@@ -7,6 +7,7 @@ import { formatDateTime, formatNumber, formatPrice, truncate } from '../lib/form
 import { enumColor, enumLabel, fieldKind, IMAGE_COLS, MONEY_COLS, relationTable } from '../lib/schema'
 import { useAllCategories } from '../lib/hooks'
 import { routeFor } from '../lib/routes'
+import { mediaSrc } from '../desktop/media'
 
 export function Dash() {
   return (
@@ -43,7 +44,7 @@ export function Thumb({ url, size = 40, radius = 'md' }: { url?: string | null; 
         <IconPhoto size={size * 0.45} />
       </Avatar>
     )
-  return <Image src={url} w={size} h={size} radius={radius} fit="cover" alt="" loading="lazy" />
+  return <Image src={mediaSrc(url)} w={size} h={size} radius={radius} fit="cover" alt="" loading="lazy" />
 }
 
 /** Caută un obiect încorporat pentru o coloană relațională (ex. `user_id` → `row.user`). */

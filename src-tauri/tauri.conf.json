@@ -1,0 +1,64 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "SeVinde Admin",
+  "mainBinaryName": "sevinde-admin",
+  "version": "0.1.0",
+  "identifier": "ro.sevinde.admin",
+  "build": {
+    "frontendDist": "../dist-desktop",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev:desktop",
+    "beforeBuildCommand": "npm run build:desktop"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "SeVinde Admin",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 960,
+        "minHeight": 600,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "category": "Business",
+    "shortDescription": "Panoul de administrare SeVinde",
+    "longDescription": "Aplicația desktop a panoului de administrare SeVinde: utilizatori, anunțuri, categorii, rapoarte și statistici.",
+    "copyright": "© SeVinde",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFFREY0NkU1MjI3MDJDQjMKUldTekxIQWk1VWJmcmo3amsvM3gvdjRuYmlpMXNxMlowRit2ZjdhZnQ0MVhYTC8vYzJHaUR0Qk0K",
+      "endpoints": [
+        "https://github.com/SeVinde/admin/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

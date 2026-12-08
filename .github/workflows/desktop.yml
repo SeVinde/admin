@@ -1,0 +1,157 @@
+name: Desktop
+
+# Construiește aplicația desktop SeVinde Admin (Tauri) pentru macOS, Windows și Linux la fiecare
+# push pe main și o publică într-un GitHub Release (non-draft, non-prerelease) cu installerele,
+# artefactele de update semnate și latest.json, citit de auto-update din aplicațiile instalate.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Release-urile se fac pe rând (versiunile cresc cu github.run_number); nu anulăm unul pornit.
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+env:
+  APP_VERSION: 0.1.${{ github.run_number }}
+  TAG: v0.1.${{ github.run_number }}
+
+jobs:
+  create-release:
+    name: Pregătește release-ul
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.release.outputs.id }}
+    steps:
+      - name: Creează release-ul draft
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          id=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n1)
+          if [ -n "$id" ]; then
+            if [ "$(gh api "repos/$GH_REPO/releases/$id" --jq .draft)" != "true" ]; then
+              echo "::error::Release-ul $TAG este deja publicat."
+              exit 1
+            fi
+            echo "Refolosesc release-ul draft $TAG ($id)."
+          else
+            id=$(gh api "repos/$GH_REPO/releases" \
+              -f tag_name="$TAG" \
+              -f target_commitish="$GITHUB_SHA" \
+              -f name="SeVinde Admin $APP_VERSION" \
+              -f body="Aplicația desktop SeVinde Admin $APP_VERSION (commit $GITHUB_SHA). Instalare și avertismentele la prima pornire: vezi README." \
+              -F draft=true -F prerelease=false --jq .id)
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: create-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple Silicon)
+            os: macos-latest
+            target: aarch64-apple-darwin
+            args: --target aarch64-apple-darwin
+          - name: macOS (Intel)
+            os: macos-latest
+            target: x86_64-apple-darwin
+            args: --target x86_64-apple-darwin
+          - name: Linux
+            os: ubuntu-22.04
+            target: ""
+            args: ""
+          - name: Windows
+            os: windows-latest
+            target: ""
+            args: ""
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependențe Linux (WebKitGTK)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+          key: ${{ matrix.target }}
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Versiunea ${{ env.APP_VERSION }} în tauri.conf.json
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "src-tauri/tauri.conf.json";
+            const conf = JSON.parse(fs.readFileSync(p, "utf8"));
+            conf.version = process.env.APP_VERSION;
+            fs.writeFileSync(p, JSON.stringify(conf, null, 2) + "\n");
+          '
+          grep '"version"' src-tauri/tauri.conf.json
+
+      - name: Build și upload în release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Opțional: alt server SeVinde (variabilă de repo); implicit http://162.55.47.131.
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        with:
+          releaseId: ${{ needs.create-release.outputs.release_id }}
+          args: ${{ matrix.args }}
+          # latest.json se generează o singură dată, după toate build-urile (job-ul publish).
+          uploadUpdaterJson: false
+
+  publish:
+    name: Publică release-ul
+    needs: [create-release, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generează latest.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
+        run: node .github/scripts/latest-json.mjs > latest.json && cat latest.json
+
+      - name: Încarcă latest.json și publică release-ul
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
+        run: |
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID/assets" --paginate --jq '.[] | select(.name == "latest.json") | .id' |
+            while read -r asset; do gh api -X DELETE "repos/$GH_REPO/releases/assets/$asset"; done
+          curl -fsSL -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @latest.json \
+            "https://uploads.github.com/repos/$GH_REPO/releases/$RELEASE_ID/assets?name=latest.json" > /dev/null
+          gh api -X PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false -F prerelease=false -f make_latest=true --jq '.html_url'
