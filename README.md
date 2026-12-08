@@ -1,13 +1,23 @@
 # SeVinde – panou de administrare
 
-React 18 + TypeScript + Vite + Mantine 7.
+[![CI](https://github.com/SeVinde/admin/actions/workflows/ci.yml/badge.svg)](https://github.com/SeVinde/admin/actions/workflows/ci.yml)
+
+React 18 + TypeScript + Vite + Mantine 7. Vorbește cu API-ul din [SeVinde/backend](https://github.com/SeVinde/backend),
+care îl și servește la `/admin` în producție (imaginea Docker a backend-ului construiește acest repo).
+
+Local, repo-ul se clonează în folderul `admin/` al backend-ului, ca `make dev-admin` și `docker compose` să-l găsească:
+
+```bash
+git clone https://github.com/SeVinde/backend.git SeVinde
+git clone https://github.com/SeVinde/admin.git SeVinde/admin
+```
 
 ## Comenzi
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173/admin/ – proxy /api și /uploads → http://localhost:8080
-npm run build      # tsc + build în dist/ (servit de backend la /admin când ADMIN_DIR=admin/dist)
+npm run build      # tsc + build în dist/ (servit de backend la /admin când ADMIN_DIR=../admin/dist)
 npm run lint       # ESLint (0 avertismente permise)
 npm test           # Vitest + Testing Library
 ```
