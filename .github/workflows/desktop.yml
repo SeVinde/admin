@@ -125,7 +125,7 @@ jobs:
           releaseId: ${{ needs.create-release.outputs.release_id }}
           args: ${{ matrix.args }}
           # latest.json se generează o singură dată, după toate build-urile (job-ul publish).
-          uploadUpdaterJson: false
+          includeUpdaterJson: false
 
   publish:
     name: Publică release-ul
@@ -140,6 +140,32 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
         run: node .github/scripts/latest-json.mjs > latest.json && cat latest.json
+
+      - name: Copii cu nume fixe (linkuri directe în README)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
+        run: |
+          # .../releases/latest/download/<nume fix> → installerul ultimei versiuni, fără versiune în nume.
+          assets=$(gh api "repos/$GH_REPO/releases/$RELEASE_ID/assets" --paginate --jq '.[] | "\(.id) \(.name)"')
+          copy() {
+            local id
+            id=$(echo "$assets" | awk -v re="$1" '$2 ~ re { print $1; exit }')
+            if [ -z "$id" ]; then echo "::error::Lipsește asset-ul $1"; exit 1; fi
+            echo "$assets" | awk -v n="$2" '$2 == n { print $1 }' |
+              while read -r old; do gh api -X DELETE "repos/$GH_REPO/releases/assets/$old"; done
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" \
+              "https://api.github.com/repos/$GH_REPO/releases/assets/$id" -o "$2"
+            curl -fsSL -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
+              --data-binary @"$2" "https://uploads.github.com/repos/$GH_REPO/releases/$RELEASE_ID/assets?name=$2" > /dev/null
+            echo "$2 ← $(echo "$assets" | awk -v i="$id" '$1 == i { print $2 }')"
+          }
+          copy '_aarch64[.]dmg$' SeVinde-Admin-macOS-AppleSilicon.dmg
+          copy '_x64[.]dmg$' SeVinde-Admin-macOS-Intel.dmg
+          copy '_x64-setup[.]exe$' SeVinde-Admin-Windows-x64-setup.exe
+          copy '[.]AppImage$' SeVinde-Admin-Linux-x86_64.AppImage
+          copy '[.]deb$' SeVinde-Admin-Linux-amd64.deb
 
       - name: Încarcă latest.json și publică release-ul
         env:
