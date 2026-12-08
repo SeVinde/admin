@@ -145,7 +145,7 @@ export function AppLayout() {
               'v0.1'
             )}
           </Text>
-          <LegalNotice px="xs" mt={2} />
+          <LegalNotice stacked px="xs" mt={2} />
         </AppShell.Section>
       </AppShell.Navbar>
 

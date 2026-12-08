@@ -8,6 +8,6 @@ describe('LegalNotice', () => {
     renderWithProviders(<LegalNotice />)
     expect(screen.getByRole('link', { name: 'Bazat pe SeVinde' })).toHaveAttribute('href', ATTRIBUTION_URL)
     expect(screen.getByRole('link', { name: 'Cod sursă (AGPL-3.0)' })).toHaveAttribute('href', SOURCE_URL)
-    expect(ATTRIBUTION_URL).toBe('https://github.com/SeVinde')
+    expect(ATTRIBUTION_URL).toBe('https://sevinde.app')
   })
 })

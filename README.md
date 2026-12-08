@@ -52,7 +52,7 @@ Nu avem certificate de semnare Apple (Developer ID + notarizare) sau Windows (Au
   - cererile API trec prin `@tauri-apps/plugin-http` (reqwest în Rust), cu scope limitat la serverul SeVinde (`src-tauri/src/lib.rs`);
   - imaginile din `/uploads/` se încarcă prin protocolul propriu `sevinde-media://` (proxy în Rust, doar către `/uploads/` pe același server).
   Pe web nimic din toate acestea nu se include în bundle (`__DESKTOP__` e `false` la build).
-- Linkurile externe se deschid în browserul sistemului (`@tauri-apps/plugin-opener`, doar `https://github.com/SeVinde…`).
+- Linkurile externe se deschid în browserul sistemului (`@tauri-apps/plugin-opener`, doar `https://sevinde.app` și `https://github.com/SeVinde…`).
 
 ### Dezvoltare desktop
 
@@ -99,7 +99,7 @@ npm run tauri build                                          # installere locale
 
 [GNU AGPL-3.0](LICENSE), cu termenii suplimentari din [NOTICE](NOTICE) (secțiunea 7(b)):
 
-- mențiunea de atribuire **„Bazat pe SeVinde — https://github.com/SeVinde”** trebuie păstrată în cod și în documentație și
+- mențiunea de atribuire **„Bazat pe SeVinde — [https://sevinde.app](https://sevinde.app)”** trebuie păstrată în cod și în documentație și
   afișată în interfață, cu link funcțional (aici: subsolul barei laterale și pagina de login, pe web și în desktop —
   `src/components/LegalNotice.tsx`);
 - cine rulează o versiune modificată ca serviciu accesibil prin rețea trebuie să le ofere utilizatorilor, gratuit,

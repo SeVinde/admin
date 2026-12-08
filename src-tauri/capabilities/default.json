@@ -9,7 +9,12 @@
     "process:allow-restart",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://github.com/SeVinde" }, { "url": "https://github.com/SeVinde/*" }]
+      "allow": [
+        { "url": "https://sevinde.app" },
+        { "url": "https://sevinde.app/*" },
+        { "url": "https://github.com/SeVinde" },
+        { "url": "https://github.com/SeVinde/*" }
+      ]
     }
   ]
 }
