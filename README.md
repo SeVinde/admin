@@ -94,3 +94,13 @@ npm run tauri build                                          # installere locale
 - `src-tauri/` – aplicația Tauri: `tauri.conf.json`, `src/lib.rs` (plugin HTTP, protocol media, updater), `capabilities/`, `icons/` (generate din `app-icon.svg` cu `npx tauri icon`)
 - `src/pages/` – Dashboard, Utilizatori, Anunțuri, Categorii (arbore), Rapoarte, Conversații, Oferte + pagini generice
 - `src/lib/schema.ts` – helpers peste `GET /admin/schema` (sursa unică de adevăr: coloane, tipuri, `label`, `enum`, `min/max`, `relation.display_key`, `write_only`, `soft_delete`, `actions`), plus etichete/culori în română ca fallback de afișare. Nu există schemă locală de rezervă: dacă `/admin/schema` eșuează, tabelele afișează eroarea cu „Reîncearcă”
+
+## Licență
+
+[GNU AGPL-3.0](LICENSE), cu termenii suplimentari din [NOTICE](NOTICE) (secțiunea 7(b)):
+
+- mențiunea de atribuire **„Bazat pe SeVinde — https://github.com/SeVinde”** trebuie păstrată în cod și în documentație și
+  afișată în interfață, cu link funcțional (aici: subsolul barei laterale și pagina de login, pe web și în desktop —
+  `src/components/LegalNotice.tsx`);
+- cine rulează o versiune modificată ca serviciu accesibil prin rețea trebuie să le ofere utilizatorilor, gratuit,
+  codul sursă complet al versiunii modificate, sub aceeași licență.

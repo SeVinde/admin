@@ -7,6 +7,7 @@ import { toApiError } from '../api/client'
 import { useAuth } from '../auth/context'
 import { Logo } from '../components/Logo'
 import { ThemeToggle } from '../layout/AppLayout'
+import { LegalNotice } from '../components/LegalNotice'
 
 export function LoginPage() {
   const { login, status } = useAuth()
@@ -46,31 +47,34 @@ export function LoginPage() {
         <ThemeToggle />
       </Box>
       <Center mih="100vh" p="md">
-        <Paper w="100%" maw={420} p={32} radius={18} withBorder shadow="xs">
-          <form onSubmit={onSubmit} noValidate>
-            <Stack gap="lg">
-              <Stack gap={6} align="center" ta="center">
-                <Logo size={44} />
-                <Title order={2} fz={26} mt="sm" style={{ letterSpacing: -0.8 }}>
-                  Panou de administrare
-                </Title>
-                <Text c="dimmed" size="sm">
-                  Autentifică-te cu un cont de administrator.
-                </Text>
+        <Stack w="100%" maw={420} gap="md" align="stretch">
+          <Paper w="100%" p={32} radius={18} withBorder shadow="xs">
+            <form onSubmit={onSubmit} noValidate>
+              <Stack gap="lg">
+                <Stack gap={6} align="center" ta="center">
+                  <Logo size={44} />
+                  <Title order={2} fz={26} mt="sm" style={{ letterSpacing: -0.8 }}>
+                    Panou de administrare
+                  </Title>
+                  <Text c="dimmed" size="sm">
+                    Autentifică-te cu un cont de administrator.
+                  </Text>
+                </Stack>
+                {error && (
+                  <Alert color="red" variant="light" icon={<IconAlertCircle size={18} />} role="alert">
+                    {error}
+                  </Alert>
+                )}
+                <TextInput label="Email" placeholder="admin@sevinde.ro" autoComplete="username" size="md" {...form.getInputProps('email')} />
+                <PasswordInput label="Parolă" placeholder="••••••••" autoComplete="current-password" size="md" {...form.getInputProps('password')} />
+                <Button type="submit" size="md" h={50} radius={25} loading={loading} leftSection={<IconLock size={18} />}>
+                  Autentificare
+                </Button>
               </Stack>
-              {error && (
-                <Alert color="red" variant="light" icon={<IconAlertCircle size={18} />} role="alert">
-                  {error}
-                </Alert>
-              )}
-              <TextInput label="Email" placeholder="admin@sevinde.ro" autoComplete="username" size="md" {...form.getInputProps('email')} />
-              <PasswordInput label="Parolă" placeholder="••••••••" autoComplete="current-password" size="md" {...form.getInputProps('password')} />
-              <Button type="submit" size="md" h={50} radius={25} loading={loading} leftSection={<IconLock size={18} />}>
-                Autentificare
-              </Button>
-            </Stack>
-          </form>
-        </Paper>
+            </form>
+          </Paper>
+          <LegalNotice ta="center" />
+        </Stack>
       </Center>
     </Box>
   )

@@ -25,6 +25,7 @@ import { initials } from '../lib/format'
 import { GlobalSearch } from './GlobalSearch'
 import { NAV_GROUPS } from './nav'
 import { mediaSrc } from '../desktop/media'
+import { LegalNotice } from '../components/LegalNotice'
 
 // Versiunea reală a aplicației desktop (Tauri); pe web rămâne „v0.1”.
 const AppVersion = __DESKTOP__ ? lazy(() => import('../desktop/AppVersion')) : null
@@ -144,6 +145,7 @@ export function AppLayout() {
               'v0.1'
             )}
           </Text>
+          <LegalNotice px="xs" mt={2} />
         </AppShell.Section>
       </AppShell.Navbar>
 
